@@ -4,16 +4,17 @@
 <title>Cat Merge ASMR: Healing Garden</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{background:linear-gradient(180deg,#bfe8c9,#eaf7df 55%,#fff6d8);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#23402a;touch-action:none;overflow:hidden}
-header{width:min(480px,100vw);display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px}
-h1{font-size:20px;line-height:1.1}.sub{font-size:12px;opacity:.75}
-.pill{background:#ffffffcc;border:2px solid #7fbf8f;border-radius:14px;padding:6px 10px;font-weight:800;text-align:center;min-width:70px}
-.pill small{display:block;font-size:10px;letter-spacing:.08em;opacity:.65}
-#wrap{position:relative;width:min(480px,100vw);flex:1;display:flex;justify-content:center}
-canvas{background:linear-gradient(180deg,#dff3ff,#f4ffe9);border:3px solid #6fae7d;border-radius:18px;box-shadow:0 10px 30px #0002;max-height:calc(100vh - 150px);width:min(420px,96vw)}
-#bar{width:min(480px,100vw);display:flex;gap:8px;padding:10px 12px;align-items:center;justify-content:space-between}
-button{background:#2e7d46;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;cursor:pointer}
-button:active{transform:scale(.97)} #next{font-weight:800;background:#ffffffcc;padding:9px 12px;border-radius:12px;border:2px solid #7fbf8f}
+html,body{height:100%}
+body{background:linear-gradient(180deg,#bfe8c9,#eaf7df 55%,#fff6d8);height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#23402a;touch-action:none;overflow:hidden;padding:8px}
+header{width:min(400px,94vw);display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;gap:6px}
+h1{font-size:16px;line-height:1;white-space:nowrap}.sub{display:none}
+.pill{background:#ffffffcc;border:2px solid #7fbf8f;border-radius:10px;padding:3px 7px;font-weight:800;text-align:center;min-width:52px;font-size:13px}
+.pill small{display:block;font-size:8px;letter-spacing:.08em;opacity:.65}
+#wrap{position:relative;width:min(400px,94vw);display:flex;justify-content:center}
+canvas{background:linear-gradient(180deg,#dff3ff,#f4ffe9);border:3px solid #6fae7d;border-radius:16px;box-shadow:0 8px 24px #0002;width:min(88vw,360px,calc((100dvh - 118px)*0.75));height:auto;aspect-ratio:420/560;display:block}
+#bar{width:min(400px,94vw);display:flex;gap:6px;padding:8px 2px 2px;align-items:center;justify-content:space-between}
+button{background:#2e7d46;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer}
+button:active{transform:scale(.97)} #next{font-weight:800;background:#ffffffcc;padding:7px 10px;border-radius:10px;border:2px solid #7fbf8f;font-size:13px}
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0007}
 .card{background:#fff;border-radius:18px;padding:24px;text-align:center;max-width:85%}
 .card h2{margin-bottom:8px}.card p{margin-bottom:14px}

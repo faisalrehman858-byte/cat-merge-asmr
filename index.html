@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cat Merge ASMR: Healing Garden</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(180deg,#bfe8c9,#eaf7df 55%,#fff6d8);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#23402a;touch-action:none;overflow:hidden}
+header{width:min(480px,100vw);display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px}
+h1{font-size:20px;line-height:1.1}.sub{font-size:12px;opacity:.75}
+.pill{background:#ffffffcc;border:2px solid #7fbf8f;border-radius:14px;padding:6px 10px;font-weight:800;text-align:center;min-width:70px}
+.pill small{display:block;font-size:10px;letter-spacing:.08em;opacity:.65}
+#wrap{position:relative;width:min(480px,100vw);flex:1;display:flex;justify-content:center}
+canvas{background:linear-gradient(180deg,#dff3ff,#f4ffe9);border:3px solid #6fae7d;border-radius:18px;box-shadow:0 10px 30px #0002;max-height:calc(100vh - 150px);width:min(420px,96vw)}
+#bar{width:min(480px,100vw);display:flex;gap:8px;padding:10px 12px;align-items:center;justify-content:space-between}
+button{background:#2e7d46;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;cursor:pointer}
+button:active{transform:scale(.97)} #next{font-weight:800;background:#ffffffcc;padding:9px 12px;border-radius:12px;border:2px solid #7fbf8f}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0007}
+.card{background:#fff;border-radius:18px;padding:24px;text-align:center;max-width:85%}
+.card h2{margin-bottom:8px}.card p{margin-bottom:14px}
+</style></head><body>
+<header><div><h1>🐱 Cat Merge ASMR</h1><div class="sub">Healing Garden • Drop • Merge • Relax</div></div>
+<div class="pill"><small>SCORE</small><span id="score">0</span></div>
+<div class="pill"><small>LEVEL</small><span id="level">1</span></div>
+<div class="pill"><small>BEST</small><span id="best">0</span></div></header>
+<div id="wrap"><canvas id="c" width="420" height="560"></canvas>
+<div id="msg"><div class="card"><h2>Garden Full!</h2><p id="mp"></p><button onclick="restart()">▶ Play Again</button></div></div></div>
+<div id="bar"><div id="next">Next: 🐣</div><button id="sound">🔊 Sound</button><button onclick="restart()">↻ Restart</button></div>
+<script>
+"use strict";
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const W=420,H=560,LINE=92;
+const T=[
+ {e:'🐣',n:'Chick',r:17,c:'#ffe27a',p:2},{e:'🐰',n:'Bunny',r:22,c:'#ffd6e8',p:4},
+ {e:'🐱',n:'Kitten',r:28,c:'#ffc38a',p:8},{e:'🦊',n:'Fox',r:35,c:'#ffb26b',p:16},
+ {e:'🐼',n:'Panda',r:43,c:'#e8f4ff',p:32},{e:'🦁',n:'Lion',r:52,c:'#ffd166',p:64},
+ {e:'🐯',n:'Tiger',r:62,c:'#ffcf99',p:128},{e:'🐘',n:'Elephant',r:74,c:'#c9d7ff',p:256},
+ {e:'🐉',n:'Dragon',r:88,c:'#b8f1cc',p:512}];
+let balls=[],score=0,best=+(localStorage.getItem('catMergeBest')||0),cur=0,nxt=0,aim=W/2,cool=0,over=false,overT=0,muted=false,ac=null;
+const $=id=>document.getElementById(id);
+function pick(){return Math.floor(Math.pow(Math.random(),1.6)*4)}
+function pop(f){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+ const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime);
+ o.frequency.exponentialRampToValueAtTime(f*1.8,ac.currentTime+.12);
+ g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);
+ o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2);}catch(e){}}
+function hud(){$('score').textContent=score;$('best').textContent=best;
+ $('level').textContent=Math.min(9,1+Math.floor(score/150));
+ $('next').textContent='Next: '+T[nxt].e+' '+T[nxt].n;}
+function restart(){balls=[];score=0;over=false;overT=0;cool=0;cur=pick();nxt=pick();
+ $('msg').style.display='none';hud();}
+function drop(){if(over||cool>0)return;const t=T[cur];
+ balls.push({x:Math.max(t.r,Math.min(W-t.r,aim)),y:52,vx:0,vy:1,t:cur,age:0,merged:0});
+ pop(420+cur*60);cur=nxt;nxt=pick();cool=28;hud();}
+function pos(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;
+ aim=(p.clientX-r.left)*W/r.width;}
+cv.addEventListener('mousemove',pos);
+cv.addEventListener('mousedown',e=>{pos(e);drop();});
+cv.addEventListener('touchstart',e=>{e.preventDefault();pos(e);},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();pos(e);},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();drop();},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')aim-=18;if(e.key==='ArrowRight')aim+=18;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();drop();}if(e.key==='r'||e.key==='R')restart();});
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇 Muted':'🔊 Sound';};
+function step(){if(cool>0)cool--;
+ for(const b of balls){b.age++;b.vy+=.35;b.x+=b.vx;b.y+=b.vy;b.vx*=.995;b.vy*=.999;
+  const r=T[b.t].r;
+  if(b.x<r){b.x=r;b.vx*=-.4} if(b.x>W-r){b.x=W-r;b.vx*=-.4}
+  if(b.y>H-r){b.y=H-r;b.vy*=-.25;b.vx*=.92;if(Math.abs(b.vy)<.6)b.vy=0}}
+ let dead=new Set(),born=[];
+ for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+  if(dead.has(i)||dead.has(j))continue;
+  const a=balls[i],b=balls[j],ra=T[a.t].r,rb=T[b.t].r;
+  let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,min=ra+rb;
+  if(d<min){
+   if(a.t===b.t&&a.t<T.length-1&&a.age>8&&b.age>8){
+    dead.add(i);dead.add(j);const nt=a.t+1;
+    born.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:(a.vx+b.vx)/2,vy:-2,t:nt,age:0,merged:1});
+    score+=T[nt].p;pop(520+nt*90);hud();
+   }else{const push=(min-d)/2,nx=dx/d,ny=dy/d;
+    a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+    const rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny;
+    if(vn<0){a.vx+=vn*nx*.7;a.vy+=vn*ny*.7;b.vx-=vn*nx*.7;b.vy-=vn*ny*.7;}}}}
+ if(dead.size)balls=balls.filter((_,i)=>!dead.has(i)).concat(born);
+ if(score>best){best=score;localStorage.setItem('catMergeBest',best);hud();}
+ const danger=balls.some(b=>b.age>90&&b.y-T[b.t].r<LINE&&Math.abs(b.vy)<1.2);
+ overT=danger?overT+1:0;
+ if(overT>150&&!over){over=true;$('mp').textContent='Score '+score+' • Best '+best+' • Level '+$('level').textContent;
+  $('msg').style.display='flex';pop(220);}
+ draw();requestAnimationFrame(step);}
+function draw(){x.clearRect(0,0,W,H);
+ x.font='24px serif';x.fillText('🌸',18,H-14);x.fillText('🌿',W-46,H-14);x.fillText('☀️',W-46,36);
+ x.strokeStyle=overT>0?'#e53935':'#e57373';x.setLineDash([8,7]);x.lineWidth=overT>0?4:2;
+ x.beginPath();x.moveTo(0,LINE);x.lineTo(W,LINE);x.stroke();x.setLineDash([]);
+ if(!over){const t=T[cur],ax=Math.max(t.r,Math.min(W-t.r,aim));
+  x.strokeStyle='#0003';x.beginPath();x.moveTo(ax,52+t.r);x.lineTo(ax,H);x.stroke();
+  ball(ax,52,cur,1);}
+ for(const b of balls)ball(b.x,b.y,b.t,b.merged&&b.age<10?1+(10-b.age)*.02:1);
+ x.fillStyle='#23402a';x.font='bold 13px system-ui';x.textAlign='center';
+ x.fillText('Tap / click to drop • same animals merge!',W/2,20);x.textAlign='left';}
+function ball(cx,cy,t,s){const o=T[t],r=o.r*s;
+ x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=o.c;x.fill();
+ x.lineWidth=3;x.strokeStyle='#ffffff';x.stroke();
+ x.font=(r*1.15)+'px serif';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(o.e,cx,cy+2);x.textBaseline='alphabetic';x.textAlign='left';}
+restart();step();
+</script></body></html>
